@@ -167,7 +167,7 @@ export type TokenReview = {
 
 /** One booking in a guest's optional account, at any tabla restaurant they booked with. */
 export type MyBooking = Pick<Reservation, "id" | "start" | "end" | "partySize" | "status" | "guestConfirmed"> & {
-  restaurant: Pick<Restaurant, "name" | "slug" | "address" | "phone" | "logoUrl">;
+  restaurant: Pick<Restaurant, "name" | "slug" | "address" | "phone" | "logoUrl" | "publicReviewLinks">;
   /** Only for upcoming bookings, to confirm or cancel. */
   manageToken: string | null;
   review: ReviewInput | null;
@@ -285,6 +285,8 @@ export interface Repository {
 
   /** Restaurant team: private guest reviews, newest first. */
   listReviews(): Promise<Review[]>;
+  /** Restaurant team: public Google reviews, newest first. */
+  listGoogleReviews(): Promise<import("@/lib/domain/types").GoogleReview[]>;
   /** Guest, from the review request link — no account needed. */
   getReviewByToken(token: string): Promise<TokenReview | null>;
   submitReviewByToken(token: string, input: ReviewInput): Promise<void>;

@@ -17,6 +17,7 @@ export const tagsQuery = () => queryOptions({ queryKey: ["tags"], queryFn: () =>
 export const waitlistQuery = () => queryOptions({ queryKey: ["waitlist"], queryFn: () => repo().listWaitlist() });
 export const messagesQuery = () => queryOptions({ queryKey: ["messages"], queryFn: () => repo().listMessages() });
 export const reviewsQuery = () => queryOptions({ queryKey: ["reviews"], queryFn: () => repo().listReviews() });
+export const googleReviewsQuery = () => queryOptions({ queryKey: ["google-reviews"], queryFn: () => repo().listGoogleReviews() });
 export const reviewTokenQuery = (token: string) =>
   queryOptions({ queryKey: ["review-token", token], queryFn: () => repo().getReviewByToken(token) });
 export const guestAccountQuery = () => queryOptions({ queryKey: ["guest-account"], queryFn: () => repo().getGuestAccount() });

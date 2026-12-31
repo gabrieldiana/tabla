@@ -45,7 +45,7 @@ import { nextToNotify, splitName, waitlistOrder, waitlistProblem } from "@/lib/d
 import { normalizeGuestNotification } from "@/lib/domain/guest-notifications";
 import { normalizeReview, reviewRequestAt, reviewState, shouldRequestReview } from "@/lib/domain/reviews";
 import { BookingError, type Repository, type GuestContact, type NewReservation, type WaitlistInput } from "./repository";
-import { buildDemoState, DEMO_RESTAURANT_ID, DEMO_VERSION, demoFloorElements, makeToken, refreshDemoWaitlist, seedNoteLabels, seedReviews, seedSeatedExample, type DemoState } from "./demo-seed";
+import { buildDemoState, DEMO_RESTAURANT_ID, DEMO_VERSION, demoFloorElements, makeToken, refreshDemoWaitlist, seedNoteLabels, seedReviews, seedSeatedExample, sampleGoogleReviews, type DemoState } from "./demo-seed";
 import { DEFAULT_TEMPLATES, defaultSettings } from "./defaults";
 import { fileToStoredUrl } from "./files";
 
@@ -1141,6 +1141,9 @@ export const demoRepository: Repository = {
     const id = rid();
     return (load().reviews ?? []).filter((x) => x.restaurantId === id).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   },
+  async listGoogleReviews() {
+    return rid() === DEMO_RESTAURANT_ID ? sampleGoogleReviews(new Date()) : [];
+  },
   async getReviewByToken(token) {
     const s = load();
     const link = (s.reviewLinks ?? []).find((x) => x.token === token);
@@ -1237,7 +1240,7 @@ export const demoRepository: Repository = {
         const review = (s.reviews ?? []).find((x) => x.reservationId === r.id) ?? null;
         return [{
           id: r.id, start: r.start, end: r.end, partySize: r.partySize, status: r.status, guestConfirmed: r.guestConfirmed,
-          restaurant: { name: rest.name, slug: rest.slug, address: rest.address, phone: rest.phone, logoUrl: rest.logoUrl },
+          restaurant: { name: rest.name, slug: rest.slug, address: rest.address, phone: rest.phone, logoUrl: rest.logoUrl, publicReviewLinks: rest.publicReviewLinks ?? { google: "", tripadvisor: "" } },
           manageToken: r.status === "confirmed" && Date.parse(r.start) > now.getTime() ? r.manageToken : null,
           review: review ? { rating: review.rating, food: review.food, service: review.service, ambience: review.ambience, comment: review.comment } : null,
           reviewState: reviewState(r, !!review, now),

@@ -10,6 +10,8 @@ import type {
   FloorElement,
   Guest,
   GuestAccount,
+  GoogleReview,
+  Lang,
   Review,
   GuestNote,
   GuestTag,
@@ -580,6 +582,28 @@ const COMMENTS: Record<number, L10n[]> = {
     l("We waited 40 minutes for a table we had booked.", "Ամրագրված սեղանին սպասեցինք 40 րոպե։", "Ждали забронированный стол 40 минут."),
   ],
 };
+
+const GOOGLE_SAMPLES: { name: string; rating: number; lang: Lang; text: string | null; reply?: string }[] = [
+  { name: "Anna K.", rating: 5, lang: "en", text: "Amazing khorovats and a beautiful terrace. Staff were very attentive.", reply: "Thank you, Anna! See you again." },
+  { name: "Марина С.", rating: 5, lang: "ru", text: "Очень вкусная долма и тёплый приём. Обязательно вернёмся." },
+  { name: "Արամ Հ.", rating: 5, lang: "am", text: "Հիանալի խոհանոց և հաճելի մթնոլորտ։" },
+  { name: "David M.", rating: 4, lang: "en", text: "Great food, but the service was slow on Saturday night." },
+  { name: "Ирина П.", rating: 3, lang: "ru", text: "Еда хорошая, но было шумно и стол пришлось ждать." },
+  { name: "Lilit G.", rating: 5, lang: "en", text: null },
+  { name: "Tom W.", rating: 2, lang: "en", text: "We booked a table and still waited 30 minutes." },
+  { name: "Սոնա Մ.", rating: 4, lang: "am", text: "Համեղ ուտելիք, լավ գինի, մի փոքր աղմկոտ էր։" },
+];
+
+/** Example Google reviews for the demo restaurant, spread over the last 90 days. */
+export function sampleGoogleReviews(now: Date): GoogleReview[] {
+  return Array.from({ length: 24 }, (_, i) => {
+    const s = GOOGLE_SAMPLES[(i * 5) % GOOGLE_SAMPLES.length]!;
+    return {
+      id: `g${i + 1}`, authorName: s.name, rating: s.rating, comment: s.text, language: s.lang, reply: s.reply ?? null,
+      createdAt: new Date(now.getTime() - (i * 3.7 + 1) * 86_400_000).toISOString(), sample: true,
+    };
+  });
+}
 
 /**
  * Private review links, review requests and sample reviews for completed visits.

@@ -11,7 +11,6 @@ import { guestInSegment } from "@/lib/domain/segments";
 import { incidentFromLabel, validateIncident } from "@/lib/domain/incidents";
 import {
   needsReviewAction,
-  publicReviewEligible,
   safeReviewUrl,
 } from "@/lib/domain/review-actions";
 import { possibleDuplicates, mergeGuestIdentity } from "@/lib/domain/guest-merge";
@@ -199,10 +198,7 @@ describe("approved CRM rules", () => {
     expect(needsReviewAction({ rating: 4 })).toBe(false);
     expect(needsReviewAction({ rating: 2 }, 1)).toBe(false);
   });
-  it("public routing is 5-star only and rejects unsafe links", () => {
-    expect(publicReviewEligible(5)).toBe(true);
-    expect(publicReviewEligible(4)).toBe(true);
-    expect(publicReviewEligible(3)).toBe(false);
+  it("rejects unsafe public review links", () => {
     expect(safeReviewUrl("javascript:alert(1)")).toBe("");
   });
   it("an incident label does not duplicate an open incident", () => {

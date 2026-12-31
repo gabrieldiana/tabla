@@ -398,6 +398,19 @@ export type Review = ReviewInput & {
 };
 export type ReviewState = "open" | "reviewed" | "expired" | "not_yet" | "none";
 
+/** A public review from the restaurant's Google Business Profile. */
+export type GoogleReview = {
+  id: string;
+  authorName: string;
+  rating: number;
+  comment: string | null;
+  language: Lang;
+  reply: string | null;
+  createdAt: string;
+  /** Example data shown until the real Google account is connected. */
+  sample: boolean;
+};
+
 /** Optional guest login, verified by a code sent to the phone. Never needed to book or review. */
 export type GuestAccount = {
   id: string;

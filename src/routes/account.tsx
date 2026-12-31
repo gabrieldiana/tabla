@@ -14,6 +14,7 @@ import { LanguageSwitch } from "@/components/app/LanguageSwitch";
 import { StatusBadge } from "@/components/app/Badges";
 import { ConfirmHost, confirmDialog } from "@/components/app/ConfirmHost";
 import { ReviewForm, Stars } from "@/components/app/Reviews";
+import { ReviewShare } from "@/components/reviews/ReviewShare";
 import { repo } from "@/lib/data";
 import { guestAccountQuery, myBookingsQuery } from "@/lib/data/queries";
 import type { MyBooking } from "@/lib/data/repository";
@@ -214,6 +215,7 @@ function BookingRow({ b, action }: { b: MyBooking; action: React.ReactNode }) {
         {b.reviewState === "expired" && !b.review && <p className="mt-1 text-xs text-muted-foreground">{tr("Review period ended", "Գնահատման ժամկետն ավարտվել է", "Срок для отзыва истёк")}</p>}
       </div>
       <div className="shrink-0">{action}</div>
+      {b.review && <div className="col-span-2"><ReviewShare comment={b.review.comment} links={b.restaurant.publicReviewLinks} size="sm" /></div>}
     </li>
   );
 }

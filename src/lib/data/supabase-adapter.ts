@@ -19,6 +19,7 @@ import type {
   GuestTag,
   GuestNotification,
   GuestAccount,
+  GoogleReview,
   Lang,
   Review,
   ReviewInput,
@@ -679,6 +680,15 @@ export const supabaseRepository: Repository = {
     fail(res.error);
     return ((res.data ?? []) as Row[]).map(mapReview);
   },
+  async listGoogleReviews() {
+    const res = await db().from("google_reviews").select("*").eq("restaurant_id", rid()).order("created_at", { ascending: false }).limit(1000);
+    fail(res.error);
+    return ((res.data ?? []) as Row[]).map((r): GoogleReview => ({
+      id: s(r["id"]), authorName: s(r["author_name"]), rating: n(r["rating"]), comment: (r["comment"] as string | null) ?? null,
+      language: (s(r["language"]) || "en") as Lang, reply: (r["reply"] as string | null) ?? null, createdAt: s(r["created_at"]),
+      sample: s(r["external_id"]).startsWith("sample-"),
+    }));
+  },
   async getReviewByToken(token) {
     const res = await db().rpc("get_review_by_token", { _token: token });
     fail(res.error);
@@ -757,7 +767,7 @@ export const supabaseRepository: Repository = {
       return {
         id: s(r["id"]), start: s(r["starts_at"]), end: s(r["ends_at"]), partySize: n(r["party_size"]), status: s(r["status"]) as Reservation["status"],
         guestConfirmed: Boolean(r["guest_confirmed"]),
-        restaurant: { name: l10n(rest, "name"), slug: s(rest["slug"]), address: l10n(rest, "address"), phone: s(rest["phone"]), logoUrl: (rest["logo_url"] as string | null) ?? null },
+        restaurant: { name: l10n(rest, "name"), slug: s(rest["slug"]), address: l10n(rest, "address"), phone: s(rest["phone"]), logoUrl: (rest["logo_url"] as string | null) ?? null, publicReviewLinks: (rest["public_review_links"] as Restaurant["publicReviewLinks"]) ?? { google: "", tripadvisor: "" } },
         manageToken: (r["manage_token"] as string | null) ?? null,
         review: review ? mapReviewInput(review) : null,
         reviewState: s(r["review_state"]) as ReviewState,

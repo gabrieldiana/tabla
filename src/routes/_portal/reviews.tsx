@@ -1,3 +1,4 @@
+import { GoogleReviews } from "@/components/reviews/GoogleReviews";
 import { ReviewActions } from "@/components/reviews/ReviewActions";
 import { ReviewAnalytics } from "@/components/reviews/ReviewAnalytics";
 import {
@@ -86,7 +87,7 @@ type Filter = "all" | "low" | "comments";
 function Reviews() {
   const { tr, tl, lang } = useI18n();
   const search = Route.useSearch();
-  const tab = search.tab === "actions" || search.tab === "analytics" ? search.tab : "reviews";
+  const tab = search.tab === "actions" || search.tab === "analytics" || search.tab === "google" ? search.tab : "reviews";
   const { data: floor } = useQuery(floorQuery());
   const { data: restaurant } = useQuery(restaurantQuery());
   const { data: campaigns = [] } = useQuery(campaignsQuery());
@@ -186,6 +187,7 @@ function Reviews() {
         </p>
       )}
 
+      {tab !== "google" && (
       <div className="mb-5 grid gap-3 md:grid-cols-4">
         <div className="surface p-4">
           <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
@@ -261,6 +263,7 @@ function Reviews() {
           </p>
         </div>
       </div>
+      )}
 
       <div
         className="mb-4 flex flex-wrap gap-2"
@@ -279,6 +282,7 @@ function Reviews() {
               ),
             ],
             ["analytics", tr("Analytics", "Վերլուծություն", "Аналитика")],
+            ["google", tr("Google reviews", "Google կարծիքներ", "Отзывы Google")],
           ] as const
         ).map(([key, label]) => (
           <Link
@@ -295,7 +299,9 @@ function Reviews() {
           </Link>
         ))}
       </div>
-      {tab === "actions" ? (
+      {tab === "google" ? (
+        <GoogleReviews range={range} link={restaurant?.publicReviewLinks?.google ?? ""} />
+      ) : tab === "actions" ? (
         <ReviewActions reviews={reviews} guests={guests} visits={visits} />
       ) : tab === "analytics" ? (
         floor && (

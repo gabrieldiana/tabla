@@ -62,10 +62,10 @@ export type ReviewSummary = {
 
 const avg = (xs: number[]) => (xs.length ? Math.round((xs.reduce((a, b) => a + b, 0) / xs.length) * 10) / 10 : null);
 
-export function reviewSummary(reviews: readonly Review[]): ReviewSummary {
+export function reviewSummary(reviews: readonly (Pick<Review, "rating"> & Partial<Pick<Review, ReviewAspect>>)[]): ReviewSummary {
   const distribution: ReviewSummary["distribution"] = [0, 0, 0, 0, 0];
   for (const r of reviews) distribution[r.rating - 1] = (distribution[r.rating - 1] ?? 0) + 1;
-  const aspect = (a: ReviewAspect) => avg(reviews.map((r) => r[a]).filter((v): v is number => v !== null));
+  const aspect = (a: ReviewAspect) => avg(reviews.map((r) => r[a] ?? null).filter((v): v is number => v !== null));
   return {
     count: reviews.length,
     average: avg(reviews.map((r) => r.rating)),

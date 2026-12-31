@@ -1,4 +1,4 @@
-import type { Review, Reservation, Floor, Lang } from "./types";
+import type { Review, ReviewAspect, Reservation, Floor, Lang } from "./types";
 import { dateKey, addDays } from "./time";
 import { reviewSummary } from "./reviews";
 const STOP = new Set(
@@ -6,7 +6,7 @@ const STOP = new Set(
     /\s+/,
   ),
 );
-export function reviewWords(reviews: readonly Review[]) {
+export function reviewWords(reviews: readonly Pick<Review, "comment">[]) {
   const counts = new Map<string, number>();
   for (const r of reviews)
     for (const word of r.comment
@@ -20,8 +20,8 @@ export function reviewWords(reviews: readonly Review[]) {
     .sort((a, b) => b.count - a.count || a.word.localeCompare(b.word))
     .slice(0, 20);
 }
-export function reviewWeekly(reviews: readonly Review[]) {
-  const groups = new Map<string, Review[]>();
+export function reviewWeekly<T extends Pick<Review, "rating" | "createdAt"> & Partial<Pick<Review, ReviewAspect>>>(reviews: readonly T[]) {
+  const groups = new Map<string, T[]>();
   for (const r of reviews) {
     const d = new Date(r.createdAt),
       day = addDays(dateKey(d), -((d.getDay() + 6) % 7));
