@@ -69,12 +69,12 @@ function ReviewVisit() {
                 {data.state === "open" && <ReviewForm onSubmit={(input) => submit.mutate(input)} pending={submit.isPending} error={submit.error} />}
                 {data.state === "reviewed" && (
                   <div className="space-y-4">
-                    {data.review && <ReviewShare comment={data.review.comment} links={data.restaurant.publicReviewLinks} />}
                     <p className="flex items-center gap-2 rounded-2xl bg-success-soft px-4 py-3 font-semibold text-success" role="status">
                       <CheckCircle2 className="size-5 shrink-0" />
                       {justSent ? tr("Thank you — your review was sent to the restaurant.", "Շնորհակալություն․ Ձեր կարծիքն ուղարկվեց ռեստորանին։", "Спасибо — ваш отзыв отправлен ресторану.") : tr("You've already reviewed this visit. Thank you!", "Դուք արդեն գնահատել եք այս այցը։ Շնորհակալություն։", "Вы уже оценили этот визит. Спасибо!")}
                     </p>
                     {data.review && <ReviewSummaryLine review={data.review} />}
+                    {data.review && <ReviewShare comment={data.review.comment} links={data.restaurant.publicReviewLinks} />}
                   </div>
                 )}
                 {data.state === "expired" && (
