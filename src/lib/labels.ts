@@ -145,6 +145,7 @@ export const BADGE_LABEL: Record<GuestBadge, Tri> = {
 
 export const TEMPLATE_KIND_LABEL: Record<TemplateKind, Tri> = {
   confirmation: ["Booking confirmation", "Ամրագրման հաստատում", "Подтверждение брони"],
+  change: ["Booking changed", "Ամրագրման փոփոխություն", "Изменение брони"],
   reminder: ["Reminder", "Հիշեցում", "Напоминание"],
   cancellation: ["Cancellation", "Չեղարկում", "Отмена"],
   review: ["Review request", "Կարծիքի հարցում", "Просьба об отзыве"],

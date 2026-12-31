@@ -11,19 +11,17 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import { Wordmark } from "@/components/app/Brand";
 import { LanguageSwitch } from "@/components/app/LanguageSwitch";
-import { ChannelIcon, StatusBadge } from "@/components/app/Badges";
+import { StatusBadge } from "@/components/app/Badges";
 import { ConfirmHost, confirmDialog } from "@/components/app/ConfirmHost";
 import { ReviewForm, Stars } from "@/components/app/Reviews";
 import { repo } from "@/lib/data";
 import { guestAccountQuery, myBookingsQuery } from "@/lib/data/queries";
 import type { MyBooking } from "@/lib/data/repository";
-import { formatPhone, normalizePhone, smsAllowed } from "@/lib/domain/phone";
+import { formatPhone, normalizePhone } from "@/lib/domain/phone";
 import type { GuestAccount, Lang, ReviewInput } from "@/lib/domain/types";
 import { bookingErrorText } from "@/lib/errors";
 import { fmtDate, fmtTime } from "@/lib/format";
 import { LANG_LABEL, LANGS, useI18n } from "@/lib/i18n";
-import { CHANNEL_LABEL } from "@/lib/labels";
-import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/account")({
   ssr: false,
@@ -55,17 +53,15 @@ function AccountPage() {
 }
 
 function GuestSignIn() {
-  const { tr, tl } = useI18n();
+  const { tr, lang } = useI18n();
   const qc = useQueryClient();
   const [phone, setPhone] = useState("");
-  const [channel, setChannel] = useState<"whatsapp" | "sms">("whatsapp");
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [demoCode, setDemoCode] = useState<string | null>(null);
   const [code, setCode] = useState("");
   const e164 = normalizePhone(phone);
-  const smsOk = !e164 || smsAllowed(e164);
   const request = useMutation({
-    mutationFn: () => repo().requestGuestCode(phone, channel),
+    mutationFn: () => repo().requestGuestCode(phone, "whatsapp", lang),
     onSuccess: (r) => { setSentTo(e164); setDemoCode(r.demoCode); setCode(""); },
   });
   const verify = useMutation({
@@ -80,28 +76,18 @@ function GuestSignIn() {
       <p className="mt-2 text-sm text-muted-foreground">{tr("Sign in with your phone number to see the bookings you made at Tabla restaurants and rate your visits. You never need an account to book or leave a review.", "Մուտք գործեք Ձեր հեռախոսահամարով՝ Tabla ռեստորաններում կատարած ամրագրումները տեսնելու և այցերը գնահատելու համար։ Ամրագրելու կամ կարծիք թողնելու համար հաշիվ երբեք պետք չէ։", "Войдите по номеру телефона, чтобы видеть брони в ресторанах Tabla и оценивать визиты. Для брони или отзыва аккаунт не нужен.")}</p>
 
       {!sentTo ? (
-        <form className="mt-6 space-y-4" onSubmit={(e) => { e.preventDefault(); if (e164 && (channel !== "sms" || smsOk)) request.mutate(); }}>
+        <form className="mt-6 space-y-4" onSubmit={(e) => { e.preventDefault(); if (e164) request.mutate(); }}>
           <div>
             <Label htmlFor="acc-phone">{tr("Mobile number", "Բջջային համար", "Мобильный номер")}</Label>
             <Input id="acc-phone" inputMode="tel" autoComplete="tel" placeholder="+374 91 234 567" value={phone} onChange={(e) => setPhone(e.target.value)} aria-invalid={phone !== "" && !e164} />
-            <p className="mt-1 text-xs text-muted-foreground">{tr("Use the number you book with — your bookings are matched by it.", "Օգտագործեք այն համարը, որով ամրագրում եք․ ամրագրումները կապվում են դրա հետ։", "Укажите номер, с которым бронируете, — брони связаны с ним.")}</p>
+            <p className="mt-1 text-xs text-muted-foreground">{tr("Use the number you book with — your bookings are matched by it. We send the code by WhatsApp.", "Օգտագործեք այն համարը, որով ամրագրում եք․ ամրագրումները կապվում են դրա հետ։ Կոդն ուղարկվում է WhatsApp-ով։", "Укажите номер, с которым бронируете, — брони связаны с ним. Код придёт в WhatsApp.")}</p>
           </div>
-          <fieldset>
-            <legend className="mb-1.5 text-sm font-semibold">{tr("Send my code by", "Կոդն ուղարկել", "Код прислать в")}</legend>
-            <div className="grid grid-cols-2 gap-2">
-              {(["whatsapp", "sms"] as const).map((c) => (
-                <button type="button" key={c} aria-pressed={channel === c} disabled={c === "sms" && !smsOk} onClick={() => setChannel(c)} className={cn("flex items-center justify-center gap-2 rounded-2xl border py-3 text-sm font-semibold disabled:opacity-35", channel === c ? "border-primary bg-accent text-primary" : "hover:bg-secondary")}>
-                  <ChannelIcon channel={c} className="size-5" />{tl(CHANNEL_LABEL[c])}
-                </button>
-              ))}
-            </div>
-          </fieldset>
           {request.error && <p className="rounded-xl bg-destructive-soft px-3 py-2 text-sm text-destructive" role="alert">{bookingErrorText(request.error, tr)}</p>}
           <Button type="submit" variant="solid" size="lg" className="w-full" disabled={!e164 || request.isPending}><KeyRound />{tr("Send code", "Ուղարկել կոդը", "Получить код")}</Button>
         </form>
       ) : (
         <form className="mt-6 space-y-4" onSubmit={(e) => { e.preventDefault(); if (code.trim().length >= 4) verify.mutate(); }}>
-          <p className="text-sm">{tr(`We sent a code to ${formatPhone(sentTo)} by ${tl(CHANNEL_LABEL[channel])}.`, `Կոդն ուղարկվեց ${formatPhone(sentTo)} համարին ${tl(CHANNEL_LABEL[channel])}-ով։`, `Код отправлен на ${formatPhone(sentTo)} в ${tl(CHANNEL_LABEL[channel])}.`)}</p>
+          <p className="text-sm">{tr(`We sent a code to ${formatPhone(sentTo)} by WhatsApp.`, `Կոդն ուղարկվեց ${formatPhone(sentTo)} համարին WhatsApp-ով։`, `Код отправлен на ${formatPhone(sentTo)} в WhatsApp.`)}</p>
           {demoCode && (
             <p className="rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning-foreground" data-testid="demo-code">
               {tr("Demo: nothing is sent yet. Your code is", "Դեմո․ դեռ ոչինչ չի ուղարկվում։ Ձեր կոդն է՝", "Демо: пока ничего не отправляется. Ваш код:")} <strong className="font-mono text-base">{demoCode}</strong>

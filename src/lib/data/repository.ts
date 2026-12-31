@@ -292,7 +292,10 @@ export interface Repository {
   /** Optional guest account (separate from the restaurant team sign-in). */
   getGuestAccount(): Promise<GuestAccount | null>;
   /** Sends a one-time code by WhatsApp or SMS. The demo returns the code instead of sending it. */
-  requestGuestCode(phone: string, channel: "whatsapp" | "sms"): Promise<{ demoCode: string | null }>;
+  requestGuestCode(phone: string, channel: "whatsapp" | "sms", language?: Lang): Promise<{ demoCode: string | null }>;
+  /** Verifies the signed-in owner's mobile with a WhatsApp code. */
+  requestOwnerPhoneCode(phone: string, language: Lang): Promise<{ demoCode: string | null }>;
+  verifyOwnerPhoneCode(phone: string, code: string): Promise<void>;
   verifyGuestCode(phone: string, code: string): Promise<GuestAccount>;
   updateGuestAccount(patch: GuestAccountPatch): Promise<GuestAccount>;
   signOutGuest(): Promise<void>;

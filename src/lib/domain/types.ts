@@ -167,9 +167,10 @@ export type NotificationSettings = {
   askToConfirm: boolean;
 };
 
-export type TemplateKind = "confirmation" | "reminder" | "cancellation" | "review" | "birthday" | "winback" | "waitlist_ready";
+export type TemplateKind = "confirmation" | "change" | "reminder" | "cancellation" | "review" | "birthday" | "winback" | "waitlist_ready";
 export const TEMPLATE_KINDS: readonly TemplateKind[] = [
   "confirmation",
+  "change",
   "reminder",
   "cancellation",
   "review",

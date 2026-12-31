@@ -698,20 +698,33 @@ export const supabaseRepository: Repository = {
     fail((await db().rpc("submit_review_by_token", { _token: token, ...reviewArgs(input) })).error);
   },
 
-  // Optional guest accounts use Supabase phone sign-in (Authentication → Providers → Phone,
-  // with an SMS provider; Twilio can also deliver the code by WhatsApp).
+  // Phone codes come from Supabase phone sign-in; its "Send SMS" hook points at the
+  // whatsapp edge function, which delivers them by WhatsApp.
   async getGuestAccount() {
     const { data } = await db().auth.getSession();
     if (!data.session?.user) return null;
     const res = await db().from("guest_accounts").select("*").eq("user_id", data.session.user.id).maybeSingle();
     return res.data ? mapAccount(res.data as Row) : null;
   },
-  async requestGuestCode(phone, channel) {
+  async requestGuestCode(phone, _channel, language) {
     const e164 = normalizePhone(phone);
     if (!e164) throw new BookingError("invalid_phone");
-    const { error } = await db().auth.signInWithOtp({ phone: e164, options: { channel } });
+    const { error } = await db().auth.signInWithOtp(language ? { phone: e164, options: { data: { language } } } : { phone: e164 });
     if (error) throw new Error(error.message);
     return { demoCode: null };
+  },
+  async requestOwnerPhoneCode(phone, language) {
+    const e164 = normalizePhone(phone);
+    if (!e164) throw new BookingError("invalid_phone");
+    const { error } = await db().auth.updateUser({ phone: e164, data: { language } });
+    if (error) throw new Error(error.message);
+    return { demoCode: null };
+  },
+  async verifyOwnerPhoneCode(phone, code) {
+    const e164 = normalizePhone(phone);
+    if (!e164) throw new BookingError("invalid_phone");
+    const { error } = await db().auth.verifyOtp({ phone: e164, token: code.trim(), type: "phone_change" });
+    if (error) throw new BookingError("invalid_code");
   },
   async verifyGuestCode(phone, code) {
     const e164 = normalizePhone(phone);

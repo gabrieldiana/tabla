@@ -1178,6 +1178,17 @@ export const demoRepository: Repository = {
     // Nothing is sent in the demo; the screen shows the code instead.
     return { demoCode: code };
   },
+  async requestOwnerPhoneCode(phone) {
+    return demoRepository.requestGuestCode(phone, "whatsapp");
+  },
+  async verifyOwnerPhoneCode(phone, code) {
+    const s = load();
+    const e164 = normalizePhone(phone);
+    const pending = (s.guestCodes ?? []).find((c) => c.phone === e164);
+    if (!pending || pending.code !== code.trim() || Date.parse(pending.expiresAt) < Date.now()) throw new BookingError("invalid_code");
+    s.guestCodes = (s.guestCodes ?? []).filter((c) => c.phone !== e164);
+    persist();
+  },
   async verifyGuestCode(phone, code) {
     const e164 = normalizePhone(phone);
     if (!e164) throw new BookingError("invalid_phone");

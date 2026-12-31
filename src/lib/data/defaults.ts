@@ -12,6 +12,14 @@ export const DEFAULT_TEMPLATES: MessageTemplate[] = [
     ),
   },
   {
+    kind: "change",
+    body: l(
+      "Your booking at {restaurant} has changed: {date} at {time}, {party} guests. Manage your booking: {link}",
+      "Ձեր ամրագրումը {restaurant}-ում փոփոխվել է՝ {date}, ժամը {time}, {party} հյուր։ Կառավարել ամրագրումը՝ {link}",
+      "Ваша бронь в {restaurant} изменена: {date} в {time}, гостей: {party}. Управление бронью: {link}",
+    ),
+  },
+  {
     kind: "reminder",
     body: l(
       "Reminder: {restaurant} is expecting you {date} at {time} ({party} guests). Tap to confirm or cancel: {link}",

@@ -7,11 +7,14 @@ import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/app/PasswordInput";
 import { Label } from "@/components/ui/label";
 import { BookingError, repo } from "@/lib/data";
+import type { Session } from "@/lib/domain/types";
 import { MIN_PASSWORD, registrationProblems, type RegistrationField, type RegistrationProblem } from "@/lib/domain/registration";
 import { startSetupGuide } from "@/lib/setup-guide-store";
 import { useI18n } from "@/lib/i18n";
 
 const EMPTY = { restaurantName: "", ownerName: "", email: "", phone: "", password: "", password2: "" };
+// Turn on once Supabase phone sign-in and the WhatsApp code hook are set up (WHATSAPP_TEMPLATES.md).
+const PHONE_OTP = import.meta.env["VITE_PHONE_OTP"] === "true";
 
 /** Basic details only (like Lumea); address, hours, tables and the rest come in the setup guide. */
 export function RegisterRestaurantForm({ onSignIn }: { onSignIn: () => void }) {
@@ -23,6 +26,39 @@ export function RegisterRestaurantForm({ onSignIn }: { onSignIn: () => void }) {
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirmEmail, setConfirmEmail] = useState<string | null>(null);
+  const [verify, setVerify] = useState<{ session: Session; demoCode: string | null; sendFailed: boolean } | null>(null);
+  const [code, setCode] = useState("");
+
+  const finish = (session: Session) => {
+    startSetupGuide(session.userId);
+    qc.clear();
+    qc.setQueryData(["session"], session);
+    navigate({ to: "/settings", search: { tab: "restaurant" } });
+  };
+
+  const sendCode = async (session: Session) => {
+    try {
+      const { demoCode } = await repo().requestOwnerPhoneCode(f.phone, lang);
+      setVerify({ session, demoCode, sendFailed: false });
+    } catch {
+      setVerify({ session, demoCode: null, sendFailed: true });
+    }
+  };
+
+  const confirmCode = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!verify) return;
+    setBusy(true);
+    setFormError(null);
+    try {
+      await repo().verifyOwnerPhoneCode(f.phone, code);
+      finish(verify.session);
+    } catch {
+      setFormError(tr("The code is wrong or has expired.", "Կոդը սխալ է կամ ժամկետանց։", "Неверный или просроченный код."));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const message = (p: RegistrationProblem | undefined, field: RegistrationField) => {
     if (!p) return null;
@@ -48,10 +84,8 @@ export function RegisterRestaurantForm({ onSignIn }: { onSignIn: () => void }) {
         setConfirmEmail(result.confirmEmail);
         return;
       }
-      startSetupGuide(result.session.userId);
-      qc.clear();
-      qc.setQueryData(["session"], result.session);
-      navigate({ to: "/settings", search: { tab: "restaurant" } });
+      if (PHONE_OTP) await sendCode(result.session);
+      else finish(result.session);
     } catch (err) {
       if (err instanceof BookingError && err.code === "email_rejected") {
         setErrs({ email: "invalid_email" });
@@ -73,6 +107,34 @@ export function RegisterRestaurantForm({ onSignIn }: { onSignIn: () => void }) {
         </p>
         <Button type="button" variant="outline" className="mt-5" onClick={onSignIn}>{tr("Go to sign in", "Անցնել մուտքին", "Перейти ко входу")}</Button>
       </div>
+    );
+
+  if (verify)
+    return (
+      <form onSubmit={confirmCode} className="space-y-4">
+        <h2 className="text-2xl">{tr("Verify your phone", "Հաստատեք հեռախոսահամարը", "Подтвердите телефон")}</h2>
+        <p className="text-sm text-muted-foreground">
+          {verify.sendFailed
+            ? tr("We couldn't send a WhatsApp code to this number. You can continue and verify later.", "Չհաջողվեց WhatsApp կոդ ուղարկել այս համարին։ Կարող եք շարունակել և հաստատել ավելի ուշ։", "Не удалось отправить код в WhatsApp. Можно продолжить и подтвердить позже.")
+            : tr(`We sent a code to ${f.phone} by WhatsApp.`, `Կոդն ուղարկվեց ${f.phone} համարին WhatsApp-ով։`, `Код отправлен на ${f.phone} в WhatsApp.`)}
+        </p>
+        {verify.demoCode && <p className="rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning-foreground">{tr("Demo code", "Դեմո կոդ", "Демо-код")}: <strong className="font-mono">{verify.demoCode}</strong></p>}
+        {!verify.sendFailed && (
+          <div>
+            <Label htmlFor="register-code">{tr("Code", "Կոդ", "Код")}</Label>
+            <Input id="register-code" inputMode="numeric" autoComplete="one-time-code" maxLength={8} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} className="font-mono text-lg tracking-[0.3em]" />
+          </div>
+        )}
+        {formError && <p className="text-sm font-semibold text-destructive" role="alert">{formError}</p>}
+        {verify.sendFailed ? (
+          <Button type="button" variant="solid" size="lg" className="w-full" onClick={() => finish(verify.session)}>{tr("Continue", "Շարունակել", "Продолжить")}</Button>
+        ) : (
+          <>
+            <Button type="submit" variant="solid" size="lg" className="w-full" disabled={code.length < 4 || busy}>{tr("Verify", "Հաստատել", "Подтвердить")}</Button>
+            <Button type="button" variant="ghost" className="w-full" onClick={() => void sendCode(verify.session)}>{tr("Send again", "Ուղարկել կրկին", "Отправить ещё раз")}</Button>
+          </>
+        )}
+      </form>
     );
 
   const field = (key: RegistrationField, label: string, props: React.ComponentProps<typeof Input>) => {
