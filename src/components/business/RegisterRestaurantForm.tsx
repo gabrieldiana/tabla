@@ -53,7 +53,9 @@ export function RegisterRestaurantForm({ onSignIn }: { onSignIn: () => void }) {
       qc.setQueryData(["session"], result.session);
       navigate({ to: "/settings", search: { tab: "restaurant" } });
     } catch (err) {
-      if (err instanceof BookingError && err.code === "email_taken") {
+      if (err instanceof BookingError && err.code === "email_rejected") {
+        setErrs({ email: "invalid_email" });
+      } else if (err instanceof BookingError && err.code === "email_taken") {
         setFormError(tr("An account with this email already exists. Sign in instead.", "Այս էլ. հասցեով հաշիվ արդեն կա։ Մուտք գործեք։", "Аккаунт с этим email уже есть. Войдите."));
       } else setFormError(tr("Could not register the restaurant. Please try again.", "Չհաջողվեց գրանցել ռեստորանը։ Փորձեք կրկին։", "Не удалось зарегистрировать ресторан. Попробуйте снова."));
     } finally {

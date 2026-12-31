@@ -61,6 +61,8 @@ export type BookingErrorCode =
   | "invalid_code"
   /** Registration: an account with this email already exists. */
   | "email_taken"
+  /** Registration: the auth service refuses the address (e.g. a domain without mail). */
+  | "email_rejected"
   /** Waitlist: a message needs the guest's phone number. */
   | "phone_required";
 
@@ -222,6 +224,12 @@ export interface Repository {
   /** Self-registration from the business page: creates the restaurant and its owner account. */
   registerRestaurant(input: RegisterRestaurantInput): Promise<RegisterResult>;
   signOut(): Promise<void>;
+  /** Sets a new password for the signed-in account. */
+  changePassword(password: string): Promise<void>;
+  /** Creates a staff account with a temporary password set by the owner or manager. */
+  addTeamMember(input: { name: string; email: string; password: string; role: "manager" | "host" }): Promise<void>;
+  setTeamRole(id: string, role: "manager" | "host"): Promise<void>;
+  removeTeamMember(id: string): Promise<void>;
 
   getRestaurant(): Promise<Restaurant>;
   updateRestaurant(patch: Partial<Omit<Restaurant, "id" | "createdAt">>): Promise<Restaurant>;

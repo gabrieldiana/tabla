@@ -47,7 +47,7 @@ import { BookingError, type BookingErrorCode, type MyBooking, type Repository, t
 import { getSupabase } from "./supabase-client";
 
 type Row = Record<string, unknown>;
-const KNOWN: BookingErrorCode[] = ["no_table", "full", "conflict", "invalid_phone", "invalid_name", "closed", "not_found", "too_large", "past", "invalid_review", "review_closed", "phone_required"];
+const KNOWN: BookingErrorCode[] = ["no_table", "full", "conflict", "invalid_phone", "invalid_name", "closed", "not_found", "too_large", "past", "invalid_review", "review_closed", "phone_required", "forbidden", "email_taken"];
 
 function fail(error: PostgrestError | null): void {
   if (!error) return;
@@ -277,6 +277,7 @@ export const supabaseRepository: Repository = {
         },
       },
     });
+    if (error?.code === "email_address_invalid") throw new BookingError("email_rejected");
     if (error) throw /already|registered|exists/i.test(error.message) ? new BookingError("email_taken") : new Error(error.message);
     // With email confirmation on, Supabase returns no session (and no identities for an existing address).
     if (data.user && data.user.identities?.length === 0) throw new BookingError("email_taken");
@@ -288,6 +289,23 @@ export const supabaseRepository: Repository = {
   async signOut() {
     currentRestaurantId = null;
     await db().auth.signOut();
+  },
+  async changePassword(password) {
+    const { error } = await db().auth.updateUser({ password });
+    if (error) throw new Error(error.message);
+  },
+  async addTeamMember(input) {
+    fail((await db().rpc("add_team_member", {
+      _restaurant_id: rid(), _name: input.name, _email: input.email, _password: input.password, _role: input.role,
+      _lang: (await supabaseRepository.getRestaurant()).defaultLang,
+    })).error);
+  },
+  async setTeamRole(id, role) {
+    // RLS silently skips rows the caller may not change, so ask for the changed row back.
+    must(await db().from("restaurant_members").update({ role }).eq("restaurant_id", rid()).eq("user_id", id).neq("role", "owner").select("id").maybeSingle());
+  },
+  async removeTeamMember(id) {
+    must(await db().from("restaurant_members").delete().eq("restaurant_id", rid()).eq("user_id", id).neq("role", "owner").select("id").maybeSingle());
   },
 
   async getRestaurant() {
@@ -469,7 +487,6 @@ export const supabaseRepository: Repository = {
     if (patch.automations) {
       fail((await db().from("automations").upsert(patch.automations.map((a) => ({ restaurant_id: id, kind: a.kind, enabled: a.enabled, days: a.days })), { onConflict: "restaurant_id,kind" })).error);
     }
-    // Team invitations need the service role (auth admin API): add an edge function in your project.
   },
 
   async listReservations({ from, to }) {

@@ -6,6 +6,7 @@ import {
   Bell,
   ExternalLink,
   Hourglass,
+  KeyRound,
   LayoutGrid,
   LogOut,
   Menu,
@@ -27,6 +28,7 @@ import {
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Wordmark, LogoMark } from "./Brand";
+import { ChangePasswordDialog } from "./ChangePasswordDialog";
 import { LanguageSwitch } from "./LanguageSwitch";
 import { NAV } from "./nav";
 import { useNewBooking } from "./NewBookingProvider";
@@ -42,6 +44,7 @@ export function PortalShell({ session, children }: { session: Session; children:
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [open, setOpen] = useState(true);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [passwordOpen, setPasswordOpen] = useState(false);
   const { data: restaurant } = useQuery(restaurantQuery());
   const { data: actions = [] } = useQuery(reviewActionsQuery());
   const { data: settings } = useQuery(settingsQuery());
@@ -191,6 +194,10 @@ export function PortalShell({ session, children }: { session: Session; children:
                 </DropdownMenuItem>
               )}
               <DropdownMenuSeparator />
+              <DropdownMenuItem onSelect={() => setPasswordOpen(true)} className="rounded-xl">
+                <KeyRound className="size-4" />
+                {tr("Change password", "Փոխել գաղտնաբառը", "Сменить пароль")}
+              </DropdownMenuItem>
               <DropdownMenuItem onSelect={signOut} className="rounded-xl">
                 <LogOut className="size-4" />
                 {tr("Sign out", "Ելք", "Выйти")}
@@ -199,6 +206,7 @@ export function PortalShell({ session, children }: { session: Session; children:
           </DropdownMenu>
         </div>
       </header>
+      <ChangePasswordDialog open={passwordOpen} onOpenChange={setPasswordOpen} />
 
       <div className="mx-auto flex max-w-[1600px] gap-5 px-3 pb-24 pt-4 sm:px-5 lg:pb-10">
         {/* Sidebar (desktop) — collapsible like Lumea's portal */}

@@ -589,6 +589,25 @@ export const demoRepository: Repository = {
     load().session = null;
     persist();
   },
+  // The demo accepts any password, so there is nothing to store.
+  async changePassword() {},
+  async addTeamMember({ name, email, role }) {
+    const settings = settingsOf(rid());
+    const mail = email.trim().toLowerCase();
+    if (settings.team.some((m) => m.email.toLowerCase() === mail)) throw new BookingError("email_taken");
+    settings.team = [...settings.team, { id: uid("u"), name: name.trim(), email: mail, role }];
+    persist();
+  },
+  async setTeamRole(id, role) {
+    const settings = settingsOf(rid());
+    settings.team = settings.team.map((m) => (m.id === id && m.role !== "owner" ? { ...m, role } : m));
+    persist();
+  },
+  async removeTeamMember(id) {
+    const settings = settingsOf(rid());
+    settings.team = settings.team.filter((m) => m.id !== id || m.role === "owner");
+    persist();
+  },
   async registerRestaurant(input) {
     if (Object.keys(registrationProblems({ ...input, password2: input.password })).length) throw new BookingError("invalid_name");
     const s = load();

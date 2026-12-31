@@ -8,6 +8,8 @@ export function bookingErrorText(e: unknown, tr: Tr): string {
     switch (e.code) {
       case "forbidden":
         return tr("This action is not allowed.", "Այս գործողությունը թույլատրված չէ։", "Это действие не разрешено.");
+      case "email_taken":
+        return tr("An account with this email already exists.", "Այս էլ. փոստով հաշիվ արդեն կա։", "Аккаунт с этой почтой уже существует.");
       case "invalid_slug":
         return tr("Please use a valid booking link name.", "Մուտքագրեք հղման վավեր անուն։", "Введите допустимое имя ссылки.");
       case "slug_taken":
