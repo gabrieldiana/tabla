@@ -1,25 +1,22 @@
-# Welcome to your Lovable project
+# tabla
 
-This project was built with [Lovable](https://lovable.dev).
-
-## Build with Lovable
-
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+Restaurant booking and guest CRM.
 
 ## Development
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+You need Node.js 22+ and [Bun](https://bun.sh).
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+bun install
+cp .env.example .env   # add your Supabase values; leave empty for demo data
+bun run dev            # http://tabla.localhost:3020
 ```
+
+On Node 25+, run tests with `NODE_OPTIONS=--no-experimental-webstorage bun run test`.
+
+## Database
+
+Apply `database/migrations/` to your Supabase project in number order, one file at a time. The files in `database/tests/` check them and end with a rollback.
 
 ## Built with
 
@@ -66,9 +63,9 @@ separate: connecting a database alone does not activate delivery.
 - **Seating setup** offers three levels: **Seats only** (total seats and new guests per 15/30/60-minute pacing window), **Table list** (zones, table seat ranges and combinations, no drawing), or **Floor map** (drag, resize, duplicate, snap, undo/redo, zoom/pan, walls, windows, doors, bar, terrace, pillars, plants, stage and service areas). Switching levels preserves the tables.
 - The live Floor uses a seat counter, table cards or the visual map. Seats-only reservations have no table IDs; the Reservations list and details keep them visible. If you later switch back to tables, they are also shown above the timeline rather than disappearing.
 - Apply all numbered migrations, including `database/migrations/0018_seating_levels_and_room_elements.sql`. Run `database/tests/seating_levels.sql` on a scratch copy: it checks public and host bookings, pacing, capacity, reopening cancelled visits, private room elements and switching levels. Cover-based writes lock the settings row to avoid overselling the last seats; hosts can exceed the arrival pacing limit, never the total seats. Table-list and floor-map modes use the same table assignment and combination rules.
-- **Create with AI** accepts a photo or drawing of one room. Images are resized in the browser before the server function sends them to the Lovable AI Gateway with `@lovable.dev/ai-gateway`. The generated layout is a suggestion, not a measured architectural plan: review table counts, seats, entrances and paths, choose replace/add for that zone, then Save changes.
-- AI uses the server-side `LOVABLE_API_KEY`. After export, set that secret on your server; never give it a `VITE_` prefix. For staff checks, set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` server-side to the same project as `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. When configured, the AI function verifies the bearer session and requires an owner/manager membership. With no Supabase configured, the preview is a public demo and AI is available without a real account.
-- Uploads continue through the existing repository Storage upload when your own Supabase is connected; the demo stores them in the browser. No Lovable Cloud setup was enabled.
+- **Create with AI** accepts a photo or drawing of one room. Images are resized in the browser before the server function sends them to OpenAI. The generated layout is a suggestion, not a measured architectural plan: review table counts, seats, entrances and paths, choose replace/add for that zone, then Save changes.
+- AI uses the server-side `OPENAI_API_KEY` (model override: `OPENAI_MODEL`). Set it on your server; never give it a `VITE_` prefix. For staff checks, set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` server-side to the same project as `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. When configured, the AI function verifies the bearer session and requires an owner/manager membership. With no Supabase configured, the preview is a public demo and AI is available without a real account.
+- Uploads continue through the existing repository Storage upload when your own Supabase is connected; the demo stores them in the browser.
 
 ## tabla HQ (own infrastructure)
 
@@ -86,7 +83,7 @@ Staff directory is read-only, contains restaurant team accounts, and does not ex
 
 Three-language field groups have **Translate with AI**: zone names in both zone dialogs and the floor editor, restaurant name/description/address, guest statuses, message templates, custom notification messages and HQ restaurant names. Enter text in Armenian, English or Russian; the last edited box is the source. The other two translations are replaced and the original is preserved. Review the result, then use the form's existing Apply/Save action. No translation is sent merely by typing or opening a form. Use template placeholders, not actual guest personal details, in AI requests.
 
-The server uses the Lovable AI Gateway SDK and `openai/gpt-6.1-sol`, with strict structured output. It checks field-length limits and unchanged `{placeholders}`, including repeated placeholders; failed, filtered, incomplete or invalid results do not replace the fields. After export, set `LOVABLE_API_KEY` on the server as for AI seating. No additional database migration is needed: translations use the existing multilingual columns. Once your own Supabase is configured, server-side bearer verification permits restaurant owners/managers and tabla platform admins to translate, without granting restaurant staff HQ access. No Lovable Cloud setup was enabled.
+The server calls OpenAI (`gpt-6.1-sol` unless `OPENAI_MODEL` is set), with strict structured output. It checks field-length limits and unchanged `{placeholders}`, including repeated placeholders; failed, filtered, incomplete or invalid results do not replace the fields. Set `OPENAI_API_KEY` on the server as for AI seating. No additional database migration is needed: translations use the existing multilingual columns. Once your own Supabase is configured, server-side bearer verification permits restaurant owners/managers and tabla platform admins to translate, without granting restaurant staff HQ access.
 
 ## Restaurant registration (own infrastructure)
 
@@ -106,11 +103,9 @@ Apply all migrations through **0035**, committing **0030** before 0031 (the new 
 - **Segments:** recommended regular threshold is 3 visits in 60 days; at-risk is 60 days without a visit, lapsed 90+ days, with no upcoming booking. High spender ranks recorded average check, not lifetime spend. Late cancellations default to 24 hours; historical rows without a cancellation timestamp are not guessed. Thresholds remain configurable.
 - **Merge:** managers confirm identity themselves. The RPC locks both profiles, retains the target phone, combines labels, moves all history, conservatively intersects marketing consent, and removes the source. Guest-account identities remain separate and are not merged.
 
-### Scheduled queue after export
+### Scheduled queue
 
-The `crm-retention` App Workflow prepares blocked campaign records **hourly**, only after publishing. It processes up to 100 restaurants per run in batches of 10. Without own-infrastructure secrets it safely does nothing; it never reads the demo browser data or sends messages. Configure server-only `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` for the trusted queue, never a `VITE_` version of the privileged key. The separate browser client continues using only your publishable key. Apply migrations and connect your own sender before unblocking any delivery. `queue_crm_batch` is service-role-only; staff cannot run cross-restaurant batches.
-
-When exporting to your own hosting rather than Lovable, call the same queue from your trusted scheduler. The App Workflow schedule itself is hosted by Lovable. A sender must check consent again before delivery, honour the restaurant's enabled channels, resolve relative booking/review links against your real public domain, and use the unique campaign/guest/event key to avoid duplicate sends. Existing transactional review requests use the normal notification outbox. No POS or messaging provider is connected by this upgrade.
+Migration `0051_retention_schedule.sql` uses Supabase Cron to prepare blocked campaign records **hourly**, inside the database, for up to 100 restaurants in batches of 10. No server or service-role key is needed, and nothing is sent. A sender must check consent again before delivery, honour the restaurant's enabled channels, resolve relative booking/review links against your real public domain, and use the unique campaign/guest/event key to avoid duplicate sends. Existing transactional review requests use the normal notification outbox. No POS or messaging provider is connected.
 
 
 ## Smarter management: migrations 0047–0049

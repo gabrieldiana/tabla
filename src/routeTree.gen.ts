@@ -35,7 +35,6 @@ import { Route as RTokenRouteImport } from './routes/r/$token'
 import { Route as WTokenRouteImport } from './routes/w/$token'
 import { Route as PortalGuestsIndexRouteImport } from './routes/_portal/guests/index'
 import { Route as PortalGuestsGuestIdRouteImport } from './routes/_portal/guests/$guestId'
-import { Route as ApiWorkflowsWorkflowIdStepsRouteImport } from './routes/api/workflows/$workflowId/steps'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -166,12 +165,6 @@ const PortalGuestsGuestIdRoute = PortalGuestsGuestIdRouteImport.update({
   path: '/guests/$guestId',
   getParentRoute: () => PortalRoute,
 } as any)
-const ApiWorkflowsWorkflowIdStepsRoute =
-  ApiWorkflowsWorkflowIdStepsRouteImport.update({
-    id: '/api/workflows/$workflowId/steps',
-    path: '/api/workflows/$workflowId/steps',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -199,7 +192,6 @@ export interface FileRoutesByFullPath {
   '/w/$token': typeof WTokenRoute
   '/guests/$guestId': typeof PortalGuestsGuestIdRoute
   '/guests/': typeof PortalGuestsIndexRoute
-  '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -227,7 +219,6 @@ export interface FileRoutesByTo {
   '/w/$token': typeof WTokenRoute
   '/guests/$guestId': typeof PortalGuestsGuestIdRoute
   '/guests': typeof PortalGuestsIndexRoute
-  '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -257,7 +248,6 @@ export interface FileRoutesById {
   '/w/$token': typeof WTokenRoute
   '/_portal/guests/$guestId': typeof PortalGuestsGuestIdRoute
   '/_portal/guests/': typeof PortalGuestsIndexRoute
-  '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -287,7 +277,6 @@ export interface FileRouteTypes {
     | '/w/$token'
     | '/guests/$guestId'
     | '/guests/'
-    | '/api/workflows/$workflowId/steps'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -315,7 +304,6 @@ export interface FileRouteTypes {
     | '/w/$token'
     | '/guests/$guestId'
     | '/guests'
-    | '/api/workflows/$workflowId/steps'
   id:
     | '__root__'
     | '/'
@@ -344,7 +332,6 @@ export interface FileRouteTypes {
     | '/w/$token'
     | '/_portal/guests/$guestId'
     | '/_portal/guests/'
-    | '/api/workflows/$workflowId/steps'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -360,7 +347,6 @@ export interface RootRouteChildren {
   PTokenRoute: typeof PTokenRoute
   RTokenRoute: typeof RTokenRoute
   WTokenRoute: typeof WTokenRoute
-  ApiWorkflowsWorkflowIdStepsRoute: typeof ApiWorkflowsWorkflowIdStepsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -547,13 +533,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PortalGuestsGuestIdRouteImport
       parentRoute: typeof PortalRoute
     }
-    '/api/workflows/$workflowId/steps': {
-      id: '/api/workflows/$workflowId/steps'
-      path: '/api/workflows/$workflowId/steps'
-      fullPath: '/api/workflows/$workflowId/steps'
-      preLoaderRoute: typeof ApiWorkflowsWorkflowIdStepsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
@@ -607,7 +586,6 @@ const rootRouteChildren: RootRouteChildren = {
   PTokenRoute: PTokenRoute,
   RTokenRoute: RTokenRoute,
   WTokenRoute: WTokenRoute,
-  ApiWorkflowsWorkflowIdStepsRoute: ApiWorkflowsWorkflowIdStepsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

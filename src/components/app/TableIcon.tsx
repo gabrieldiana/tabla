@@ -1,22 +1,22 @@
-import round2 from "@/assets/table-round-2.webp.asset.json";
-import square4 from "@/assets/table-square-4.webp.asset.json";
-import round6 from "@/assets/table-round-6.webp.asset.json";
-import long8 from "@/assets/table-long-8.webp.asset.json";
-import booth from "@/assets/table-booth.webp.asset.json";
-import hightop from "@/assets/table-hightop.webp.asset.json";
-import lounge from "@/assets/table-lounge.webp.asset.json";
+import round2 from "@/assets/table-round-2.webp";
+import square4 from "@/assets/table-square-4.webp";
+import round6 from "@/assets/table-round-6.webp";
+import long8 from "@/assets/table-long-8.webp";
+import booth from "@/assets/table-booth.webp";
+import hightop from "@/assets/table-hightop.webp";
+import lounge from "@/assets/table-lounge.webp";
 import type { TableShape } from "@/lib/domain/types";
 import { SHAPE_SIZE } from "@/lib/domain/shapes";
 import { cn } from "@/lib/utils";
 
 export const TABLE_ICON_URL: Record<TableShape, string> = {
-  round2: round2.url,
-  square4: square4.url,
-  round6: round6.url,
-  long8: long8.url,
-  booth: booth.url,
-  hightop: hightop.url,
-  lounge: lounge.url,
+  round2,
+  square4,
+  round6,
+  long8,
+  booth,
+  hightop,
+  lounge,
 };
 
 /** Hand-painted top-down table illustration (Lumea style, tabla greens). */

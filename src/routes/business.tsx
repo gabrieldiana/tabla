@@ -6,9 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Wordmark } from "@/components/app/Brand";
 import { LanguageSwitch } from "@/components/app/LanguageSwitch";
 import { TableIcon } from "@/components/app/TableIcon";
-import bookingsImage from "@/assets/bookings-diary.jpeg.asset.json";
-import guestImage from "@/assets/guest-profile.jpeg.asset.json";
-import reviewsImage from "@/assets/guest-reviews.jpeg.asset.json";
+import bookingsImage from "@/assets/bookings-diary.jpg";
+import guestImage from "@/assets/guest-profile.jpg";
+import reviewsImage from "@/assets/guest-reviews.jpg";
 import { RegisterRestaurantForm } from "@/components/business/RegisterRestaurantForm";
 import { RestaurantIllustration } from "@/components/business/RestaurantIllustration";
 import { repo } from "@/lib/data";
@@ -48,10 +48,10 @@ function BusinessPage() {
     { icon: Link2, title: tr("Share your booking link", "Տարածեք ձեր հղումը", "Поделитесь ссылкой"), text: tr("Add your own link to Instagram, Facebook and Google — guests book directly with you.", "Ավելացրեք ձեր հղումը Instagram-ում, Facebook-ում և Google-ում․ հյուրերն ամրագրում են անմիջապես ձեզ մոտ։", "Добавьте ссылку в Instagram, Facebook и Google — гости бронируют прямо у вас.") },
   ];
   const features = [
-    { image: bookingsImage.url, shape: "long8" as const, title: tr("Bookings diary", "Ամրագրումների օրագիր", "Журнал броней"), text: tr("Timeline and list views with drag-and-drop, turn times and merged tables.", "Ժամանակացույց և ցանկ՝ քաշել-թողնելով, սեղանի ժամանակով և միացվող սեղաններով։", "Таймлайн и список с перетаскиванием, временем посадки и объединением столов.") },
+    { image: bookingsImage, shape: "long8" as const, title: tr("Bookings diary", "Ամրագրումների օրագիր", "Журнал броней"), text: tr("Timeline and list views with drag-and-drop, turn times and merged tables.", "Ժամանակացույց և ցանկ՝ քաշել-թողնելով, սեղանի ժամանակով և միացվող սեղաններով։", "Таймлайн и список с перетаскиванием, временем посадки и объединением столов.") },
     { image: null, shape: "round6" as const, title: tr("Table list or floor map", "Սեղանների ցանկ կամ սրահի պլան", "Список столов или план зала"), text: tr("Your own zones; draw the room or create it with AI from a photo.", "Ձեր գոտիները․ նկարեք սրահը կամ ստեղծեք AI-ով լուսանկարից։", "Свои зоны; нарисуйте зал или создайте его с AI по фото.") },
-    { image: guestImage.url, shape: "booth" as const, title: tr("Guest CRM", "Հյուրերի CRM", "CRM гостей"), text: tr("Visits, statuses and notes for every guest — online or phone bookings alike.", "Այցեր, կարգավիճակներ և նշումներ յուրաքանչյուր հյուրի համար՝ առցանց թե զանգով։", "Визиты, статусы и заметки по каждому гостю — онлайн или по телефону.") },
-    { image: reviewsImage.url, shape: "round2" as const, title: tr("Reviews after the visit", "Կարծիքներ այցից հետո", "Отзывы после визита"), text: tr("Private ratings sent the way guests booked. Only your team sees them.", "Գնահատականներ՝ նույն եղանակով, ինչով ամրագրել են։ Տեսնում է միայն ձեր թիմը։", "Оценки приходят тем же способом, что и бронь. Видит только ваша команда.") },
+    { image: guestImage, shape: "booth" as const, title: tr("Guest CRM", "Հյուրերի CRM", "CRM гостей"), text: tr("Visits, statuses and notes for every guest — online or phone bookings alike.", "Այցեր, կարգավիճակներ և նշումներ յուրաքանչյուր հյուրի համար՝ առցանց թե զանգով։", "Визиты, статусы и заметки по каждому гостю — онлайн или по телефону.") },
+    { image: reviewsImage, shape: "round2" as const, title: tr("Reviews after the visit", "Կարծիքներ այցից հետո", "Отзывы после визита"), text: tr("Private ratings sent the way guests booked. Only your team sees them.", "Գնահատականներ՝ նույն եղանակով, ինչով ամրագրել են։ Տեսնում է միայն ձեր թիմը։", "Оценки приходят тем же способом, что и бронь. Видит только ваша команда.") },
   ];
 
   return (

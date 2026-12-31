@@ -1,6 +1,6 @@
 // Reads a room photo, sketch or floor plan and proposes tables and room elements.
-// Server only: the AI call uses the project's LOVABLE_API_KEY (read by the SDK from the environment).
-import { GatewayError, PaymentRequiredError, RateLimitError, streamResponse } from "@lovable.dev/ai-gateway";
+// Server only: the AI call uses your own OPENAI_API_KEY.
+import { AiError, askOpenAi } from "@/lib/ai/openai.server";
 import { cleanSuggestion, MAX_SUGGESTED_ELEMENTS, MAX_SUGGESTED_TABLES, type SeatingSuggestion } from "@/lib/domain/ai-seating";
 import { FLOOR_ELEMENT_KINDS, TABLE_SHAPES } from "@/lib/domain/types";
 
@@ -60,8 +60,7 @@ export async function suggestSeatingFromImage(input: { image: string; hint: stri
   const note = `Write "notes" as one or two short sentences in ${LANG_NAME[input.lang]}: what you found and anything you were unsure about.`;
   const hint = input.hint ? `\nThe restaurant adds: ${input.hint}` : "";
   try {
-    const stream = await streamResponse({
-      model: "openai/gpt-6.1-sol",
+    const text = await askOpenAi({
       instructions: INSTRUCTIONS,
       input: [
         {
@@ -74,21 +73,12 @@ export async function suggestSeatingFromImage(input: { image: string; hint: stri
       ],
       text: { format: { type: "json_schema", name: "seating_layout", schema: SCHEMA, strict: true } },
     });
-    let text = "";
-    let completed = false;
-    for await (const event of stream) {
-      if (event.type === "response.output_text.delta") text += event.delta;
-      else if (event.type === "response.completed") completed = true;
-    }
-    if (!completed || !text) return { ok: false, error: "unreadable" };
+    if (!text) return { ok: false, error: "unreadable" };
     return { ok: true, suggestion: cleanSuggestion(JSON.parse(text)) };
   } catch (e) {
-    if (e instanceof GatewayError) {
-      console.error("[seating-ai] gateway error", e.code, e.httpStatus, e.ids);
-      if (e.remote?.code === "content_filter") return { ok: false, error: "unreadable" };
-      if (e instanceof PaymentRequiredError) return { ok: false, error: "credits" };
-      if (e instanceof RateLimitError) return { ok: false, error: "busy" };
-      return { ok: false, error: "failed" };
+    if (e instanceof AiError) {
+      console.error("[seating-ai]", e.message);
+      return { ok: false, error: e.reason };
     }
     if (e instanceof SyntaxError) return { ok: false, error: "unreadable" };
     console.error("[seating-ai] failed", e);

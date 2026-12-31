@@ -1,39 +1,9 @@
-<!-- LOVABLE:BEGIN -->
-> [!IMPORTANT]
-> This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
-> published git history — force pushing, or rebasing/amending/squashing commits
-> that are already pushed — as it rewrites history on Lovable's side and the
-> user will likely lose their project history.
->
-> Commits you push to the connected branch sync back to Lovable and show up in
-> the editor, so keep the branch in a working state.
-
-## What Lovable manages
-
-Rules outside this block are the project's own. Change the pieces below in
-Lovable, not by hand. With the [Lovable MCP](https://mcp.lovable.dev)
-connected, `send_message` asks Lovable to do it; otherwise ask the user to
-use the editor.
-
-- **Database.** Do not add or edit `supabase/migrations/` or `drizzle/`.
-  Ask Lovable to change the schema.
-- **Generated files.** Do not edit a file whose header says it is automatically
-  generated.
-- **AI gateway.** Keep model calls on Lovable's gateway, and keep
-  `LOVABLE_API_KEY` out of browser code.
-- **Connectors.** Lovable provides native connectors. `list_connectors` shows
-  which are enabled; `get_connector_setup_url` only returns the dashboard link. When a
-  connector is enabled, calls go through the connector gateway and need
-  `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
-  own key and store it in Secrets.
-- **Secrets.** Lovable manages them. Do not put secret values in the repo.
-<!-- LOVABLE:END -->
-
 ## Project rules
+- Do not edit a file whose header says it is automatically generated, and never commit secrets; `.env` stays local.
 - Guest accounts are separate from restaurant staff sign-in (own repository methods, own session); guest-facing pages (`/b`, `/m`, `/r`, `/account`) only call public token/account functions and never read restaurant-private data such as notes, tags or other guests — keeps reviews and CRM data private.
-- Database changes live as numbered SQL files in `database/migrations/` with checks in `database/tests/` — the owner runs them on their own Supabase after export.
+- Database changes live as numbered SQL files in `database/migrations/` with checks in `database/tests/` — they are applied to the project's Supabase in number order.
 
-- Seating UI lives in `src/components/seating/`, with rules in `src/lib/domain/seating.ts`; AI calls live in `src/lib/ai/` as server functions using the Gateway SDK, with staff-session verification when own Supabase is connected — keeps drawing, booking rules and paid AI separate.
+- Seating UI lives in `src/components/seating/`, with rules in `src/lib/domain/seating.ts`; AI calls live in `src/lib/ai/` as server functions calling OpenAI through `openai.server.ts`, with staff-session verification when own Supabase is connected — keeps drawing, booking rules and paid AI separate.
 
 - Platform administration UI lives in `src/components/hq/`; HQ data actions require the platform-admin role and use guarded SQL RPCs in the own-infrastructure adapter, not restaurant-manager permissions, so restaurant staff cannot administer tabla.
 - Waitlist UI lives in `src/components/waitlist/` with matching rules in `src/lib/domain/waitlist.ts`; automatic "table ready" messages fire on Clearing (or available when Clearing was skipped), once per clearing cycle (demo adapter and the `table_live_status` trigger in SQL) — keeps preview and own-database behaviour the same.
