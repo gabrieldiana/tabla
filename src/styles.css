@@ -1,0 +1,272 @@
+/*
+ * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
+ * - Keep every @import in this top block, above @theme and the rest of the file. Install an
+ *   npm package before @importing its CSS. Never @import a remote URL (web fonts, CDN CSS): the
+ *   build resolves @import from the filesystem. Load those with a <link> in the head() of
+ *   src/routes/__root.tsx and name the family in a --font-* token in @theme inline below.
+ */
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Design system definition.
+ *
+ * The design lives in this file: oklch color tokens on the shadcn variables
+ * (--background, --foreground, --primary, --secondary, --muted, --accent, ...) plus
+ * new tokens as needed, font tokens, and custom styles and animations.
+ * --popover colours dropdown, select, menu and popover panels and follows --card;
+ * --accent colours their highlighted item.
+ *
+ * The @theme inline block maps CSS custom properties to Tailwind utility
+ * classes (e.g. --color-primary -> bg-primary, text-primary).
+ *
+ * The :root and .dark blocks define the actual color values using oklch.
+ * All colors MUST use oklch format.
+ *
+ * To add a new semantic color:
+ * 1. Add the variable to :root (light value) and .dark (dark value)
+ * 2. Register it in @theme inline as --color-<name>: var(--<name>)
+ */
+
+@theme inline {
+  /* Inter is loaded with digits only: letters retain Tabla's existing typography. */
+  --font-display: "Inter", "Fraunces", "Noto Serif Armenian", Georgia, serif;
+  --font-sans: "Inter", "Nunito Sans", "Noto Sans Armenian", system-ui, sans-serif;
+  --font-mono: "Inter", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-logo-cherry: var(--logo-cherry);
+  --color-logo-paper: var(--logo-paper);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-deep: var(--primary-deep);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-mint: var(--mint);
+  --color-cream: var(--cream);
+  --color-oak: var(--oak);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-destructive: var(--destructive);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-status-available: var(--status-available);
+  --color-status-seated: var(--status-seated);
+  --color-status-seated-foreground: var(--status-seated-foreground);
+  --color-status-mains: var(--status-mains);
+  --color-status-bill: var(--status-bill);
+  --color-status-clearing: var(--status-clearing);
+  --color-status-reserved: var(--status-reserved);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+/* tabla: white surfaces, deep forest green, mint accents, warm amber only for alerts.
+   Keep design/tokens.json in sync (hex mirror for a future phone app). */
+:root {
+  --logo-cherry: oklch(0.52 0.21 25);
+  --logo-paper: oklch(0.95 0.035 55);
+  --radius: 1rem;
+  --background: oklch(0.992 0.003 160);
+  --foreground: oklch(0.25 0.03 170);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.25 0.03 170);
+  --popover: var(--card);
+  --popover-foreground: var(--card-foreground);
+  --primary: oklch(0.37 0.07 163);
+  --primary-deep: oklch(0.29 0.055 165);
+  --primary-foreground: oklch(0.99 0.005 160);
+  --secondary: oklch(0.965 0.012 160);
+  --secondary-foreground: oklch(0.25 0.03 170);
+  --muted: oklch(0.972 0.008 160);
+  --muted-foreground: oklch(0.5 0.025 170);
+  --accent: oklch(0.945 0.03 160);
+  --accent-foreground: oklch(0.29 0.055 165);
+  --mint: oklch(0.93 0.045 160);
+  --cream: oklch(0.975 0.015 90);
+  --oak: oklch(0.68 0.08 65);
+  --warning: oklch(0.72 0.14 70);
+  --warning-soft: oklch(0.96 0.045 85);
+  --warning-foreground: oklch(0.38 0.08 60);
+  --info: oklch(0.55 0.08 220);
+  --info-soft: oklch(0.95 0.025 220);
+  --success: oklch(0.52 0.1 155);
+  --success-soft: oklch(0.95 0.04 155);
+  --destructive: oklch(0.56 0.17 25);
+  --destructive-soft: oklch(0.96 0.03 25);
+  --destructive-foreground: oklch(0.99 0 0);
+  --status-available: oklch(0.86 0.06 160);
+  --status-seated: oklch(0.78 0.15 55);
+  --status-seated-foreground: oklch(0.28 0.055 45);
+  --status-mains: oklch(0.58 0.09 205);
+  --status-bill: oklch(0.74 0.14 70);
+  --status-clearing: oklch(0.7 0.02 170);
+  --status-reserved: oklch(0.62 0.08 280);
+  --border: oklch(0.915 0.012 160);
+  --input: oklch(0.89 0.015 160);
+  --ring: oklch(0.55 0.07 163);
+  --chart-1: oklch(0.37 0.07 163);
+  --chart-2: oklch(0.65 0.1 160);
+  --chart-3: oklch(0.74 0.14 70);
+  --chart-4: oklch(0.58 0.09 205);
+  --chart-5: oklch(0.82 0.06 160);
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: oklch(0.25 0.03 170);
+  --sidebar-primary: oklch(0.37 0.07 163);
+  --sidebar-primary-foreground: oklch(0.99 0.005 160);
+  --sidebar-accent: oklch(0.945 0.03 160);
+  --sidebar-accent-foreground: oklch(0.29 0.055 165);
+  --sidebar-border: oklch(0.915 0.012 160);
+  --sidebar-ring: oklch(0.55 0.07 163);
+  --shadow-soft: 0 1px 2px oklch(0.3 0.05 165 / 0.05), 0 12px 32px -16px oklch(0.3 0.06 165 / 0.22);
+  --shadow-lift: 0 2px 4px oklch(0.3 0.05 165 / 0.08), 0 18px 40px -18px oklch(0.3 0.06 165 / 0.35);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-variant-numeric: lining-nums tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: -0.015em;
+  }
+}
+
+@utility shadow-soft {
+  box-shadow: var(--shadow-soft);
+}
+
+@utility shadow-lift {
+  box-shadow: var(--shadow-lift);
+}
+
+/* Lumea-style card: white, hairline border, soft shadow, generous radius */
+@utility surface {
+  background-color: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: calc(var(--radius) + 8px);
+  box-shadow: var(--shadow-soft);
+}
+
+@utility eyebrow {
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Floor canvas: faint dotted grid on cream */
+@utility floor-grid {
+  background-color: var(--color-cream);
+  background-image: radial-gradient(circle, oklch(0.8 0.02 120 / 0.55) 1px, transparent 1.2px);
+  background-size: 20px 20px;
+}
+
+@utility floor-hatch {
+  background-image: repeating-linear-gradient(45deg, transparent 0 8px, color-mix(in oklch, var(--color-muted-foreground) 18%, transparent) 8px 10px);
+}
+
+/* Selected full-serif Tabla logo; other typography stays unchanged. */
+.brand {
+  font-family: "Fraunces", Georgia, serif;
+  font-style: normal;
+  font-weight: 500;
+  letter-spacing: -0.045em;
+}
+
+/* A quiet, one-time 2D cutlery entrance; remains still after settling. */
+.signin-fork,
+.signin-knife {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cutlery-settle 3s ease-in-out both;
+}
+
+.signin-knife {
+  animation-delay: 0.2s;
+}
+
+@keyframes cutlery-settle {
+  0% { opacity: 0; transform: translateY(20px) rotate(-8deg); }
+  45% { opacity: 1; transform: translateY(-8px) rotate(3deg); }
+  75% { opacity: 1; transform: translateY(3px) rotate(-1deg); }
+  100% { opacity: 1; transform: translateY(0) rotate(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signin-fork,
+  .signin-knife {
+    animation: none;
+  }
+}
+
+@media print { body * { visibility: hidden; } .print-briefing, .print-briefing * { visibility: visible; } .print-briefing { position: absolute; inset: 0; width: 100%; border: 0; box-shadow: none; } .print-briefing button { display: none; } }
+
+/* Experimental logo lettering is isolated from the live Tabla brand. */
+.logo-old-serif { font-family: "Fraunces", Georgia, serif; font-weight: 500; letter-spacing: -0.045em; }
+.logo-sevillana { font-family: "Sevillana", cursive; font-weight: 400; font-size: 1.28em; letter-spacing: 0; margin-left: 0.01em; text-shadow: 0.006em 0 currentColor, -0.006em 0 currentColor; }
+.logo-capitals { font-family: "Young Serif", Georgia, serif; font-weight: 400; letter-spacing: -0.025em; }
+
+.logo-a-tail { position: relative; display: inline-block; }
+.logo-tail-extension { position: absolute; width: 0.2em; height: 0.16em; right: -0.08em; bottom: 0.17em; overflow: visible; }
+
+.logo-archived-rounded { font-family: "Young Serif", "Fraunces", Georgia, serif; font-weight: 400; letter-spacing: -0.035em; }

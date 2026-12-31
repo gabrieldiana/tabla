@@ -1,0 +1,69 @@
+{
+  "manifestVersion": 1,
+  "sdkVersion": "1.4.0",
+  "workflowId": "crm-retention",
+  "description": "Prepares consent-aware retention and event invitations. Delivery stays blocked until messaging providers are connected.",
+  "workflowVersion": "v1",
+  "triggers": [
+    {
+      "id": "crm-retention-hourly",
+      "schedule": {
+        "cadence": {
+          "hourly": {}
+        },
+        "timeZone": "Asia/Yerevan",
+        "enabled": true,
+        "overlapPolicy": "skip",
+        "input": {}
+      }
+    }
+  ],
+  "graph": {
+    "source": "inferred",
+    "scope": "handler",
+    "complete": true,
+    "nodes": [
+      {
+        "id": "node-0",
+        "label": "Prepare restaurant batches",
+        "step": {
+          "stepId": "prepare-batches",
+          "description": "Checks up to 100 restaurants in small batches. No guest messages are sent.",
+          "executionPolicy": {
+            "maxAttempts": 1,
+            "retryBackoffStrategy": "WORKFLOW_MANIFEST_RETRY_BACKOFF_STRATEGY_V1_EXPONENTIAL",
+            "retryBaseMs": 500,
+            "hasCustomShouldRetry": false
+          }
+        }
+      },
+      {
+        "id": "node-1",
+        "label": "Restaurant batches",
+        "loop": {
+          "groupId": "restaurant-batches",
+          "step": {
+            "stepIdTemplate": "queue-{offset}",
+            "description": "Prepares messages due today using each restaurant's local date.\n- Birthday and anniversary offers require consent and match the configured 7–14-day lead.\n- Win-back offers match 60 or 90 days with no upcoming booking.\n- Event invitations match the selected interests and live segments.\n- Duplicate messages are skipped; delivery remains blocked.\n- Does nothing until your own infrastructure keys are configured.",
+            "executionPolicy": {
+              "maxAttempts": 2,
+              "retryBackoffStrategy": "WORKFLOW_MANIFEST_RETRY_BACKOFF_STRATEGY_V1_EXPONENTIAL",
+              "retryBaseMs": 1000,
+              "hasCustomShouldRetry": false
+            }
+          }
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "node-0",
+        "target": "node-1",
+        "order": {}
+      }
+    ],
+    "diagnostics": []
+  },
+  "current": true,
+  "routePath": "/api/workflows"
+}

@@ -1,0 +1,26 @@
+begin;
+insert into auth.users(id,email) values('89000000-0000-0000-0000-000000000001','owner@structure.test'),('89000000-0000-0000-0000-000000000002','host@structure.test'),('89000000-0000-0000-0000-000000000003','other@structure.test');
+insert into public.restaurants(id,slug,name_en) values('89100000-0000-0000-0000-000000000001','structure-main','Main'),('89100000-0000-0000-0000-000000000002','structure-branch','Branch'),('89100000-0000-0000-0000-000000000003','structure-other','Other');
+insert into public.restaurant_members(restaurant_id,user_id,role) values('89100000-0000-0000-0000-000000000001','89000000-0000-0000-0000-000000000001','owner'),('89100000-0000-0000-0000-000000000002','89000000-0000-0000-0000-000000000001','owner'),('89100000-0000-0000-0000-000000000001','89000000-0000-0000-0000-000000000002','host'),('89100000-0000-0000-0000-000000000003','89000000-0000-0000-0000-000000000003','owner');
+insert into public.guests(restaurant_id,phone_e164,first_name) values('89100000-0000-0000-0000-000000000001','+37491122345','Guest'),('89100000-0000-0000-0000-000000000002','+37491122345','Guest');
+set local role authenticated;
+select set_config('request.jwt.claim.sub','89000000-0000-0000-0000-000000000001',true);
+do $$declare setup jsonb:='{"name":"Structure","hasBranches":true,"belongsToGroup":false,"restaurantIds":["89100000-0000-0000-0000-000000000001","89100000-0000-0000-0000-000000000002"]}';begin
+ perform public.save_group_setup('89100000-0000-0000-0000-000000000001',setup);
+ assert public.get_restaurant_group('89100000-0000-0000-0000-000000000001')->>'hasBranches'='true','structure saved';
+ assert jsonb_array_length(public.list_group_guests('89100000-0000-0000-0000-000000000001')->0->'branches')=2,'owned venues connected';
+ perform public.save_group_setup('89100000-0000-0000-0000-000000000001',setup||'{"hasBranches":false,"belongsToGroup":false}');
+ assert public.list_group_guests('89100000-0000-0000-0000-000000000001')='[]','disabled guest reads';
+ assert public.list_group_reservations('89100000-0000-0000-0000-000000000001',now()-interval '1 year',now()+interval '1 year')='[]','disabled history reads';
+ assert (select count(*) from public.guests where restaurant_id='89100000-0000-0000-0000-000000000001')=1,'local profile remains';
+ perform public.save_group_setup('89100000-0000-0000-0000-000000000001',setup||'{"hasBranches":false,"belongsToGroup":true}');
+ assert jsonb_array_length(public.list_group_guests('89100000-0000-0000-0000-000000000001'))=1,'group-only re-enabled';
+ begin perform public.save_group_setup('89100000-0000-0000-0000-000000000001',setup||'{"restaurantIds":["89100000-0000-0000-0000-000000000001","89100000-0000-0000-0000-000000000003"]}');raise exception 'foreign venue linked';exception when raise_exception then if sqlerrm<>'forbidden' then raise;end if;end;
+ begin perform public._group_guests_projection('89100000-0000-0000-0000-000000000001');raise exception 'bypassed gate';exception when insufficient_privilege then null;end;
+end $$;
+select set_config('request.jwt.claim.sub','89000000-0000-0000-0000-000000000002',true);
+do $$begin begin perform public.save_group_setup('89100000-0000-0000-0000-000000000001','{}');raise exception 'host changed structure';exception when raise_exception then if sqlerrm<>'forbidden' then raise;end if;end;end $$;
+reset role;
+set local role anon;
+do $$begin begin perform public.save_group_setup('89100000-0000-0000-0000-000000000001','{}');raise exception 'public structure write';exception when insufficient_privilege then null;end;end $$;
+rollback;
