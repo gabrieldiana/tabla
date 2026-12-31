@@ -10,6 +10,7 @@ export function RiskBadge({reservation,history}:{reservation:Reservation;history
  const {data:weather=[]}=useRestaurantWeather();
  const {tr,tl}=useI18n(),today=dateKey(new Date()),{data:rows=[]}=useQuery({...reservationsQuery(addDays(today,-365),addDays(today,15)),enabled:!history&&reservation.status==='confirmed'&&!reservation.eventId});
  if(reservation.status!=='confirmed'||reservation.eventId)return null;
- const risk=noShowRisk(reservation,history??rows,weather),label=risk.level==='high'?tr('High risk','Բարձր ռիսկ','Высокий риск'):risk.level==='medium'?tr('Medium risk','Միջին ռիսկ','Средний риск'):tr('Low risk','Ցածր ռիսկ','Низкий риск');
- return <span tabIndex={0} title={risk.reasons.map(r=>tl(REASONS[r])).join(' · ')||tr('No elevated risk factors','Բարձր ռիսկի գործոններ չկան','Нет повышающих риск факторов')} className={`inline-flex shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${risk.level==='high'?'bg-destructive-soft text-destructive':risk.level==='medium'?'bg-warning-soft text-warning-foreground':'bg-secondary text-muted-foreground'}`}>{label}</span>;
+ const risk=noShowRisk(reservation,history??rows,weather);
+ if(risk.level!=='high')return null;
+ return <span tabIndex={0} title={risk.reasons.map(r=>tl(REASONS[r])).join(' · ')} className="inline-flex shrink-0 rounded-full bg-destructive-soft px-2 py-0.5 text-[10px] font-semibold text-destructive">{tr('High risk','Բարձր ռիսկ','Высокий риск')}</span>;
 }

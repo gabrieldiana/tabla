@@ -512,7 +512,8 @@ export const supabaseRepository: Repository = {
     if (patch.status) fail((await db().rpc("set_reservation_status", { _id: id, _status: patch.status })).error);
     if (patch.requests !== undefined || patch.occasion !== undefined || patch.notifyChannel !== undefined || patch.guestConfirmed !== undefined) {
       fail((await db().rpc("update_reservation_details", {
-        _id: id, _requests: patch.requests ?? null, _occasion: patch.occasion ?? null,
+        // null keeps the stored value; an empty string clears it.
+        _id: id, _requests: patch.requests === undefined ? null : patch.requests ?? "", _occasion: patch.occasion === undefined ? null : patch.occasion ?? "",
         _channel: patch.notifyChannel ?? null, _guest_confirmed: patch.guestConfirmed ?? null,
       })).error);
     }

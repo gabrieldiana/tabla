@@ -8,10 +8,11 @@ import { GuestNoteForm } from "./GuestNoteForm";
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Ban, CalendarClock, Check, ChevronRight, Clock, Pin, UserX, UserRound, Utensils } from "lucide-react";
+import { Ban, CalendarClock, Check, ChevronRight, Clock, NotebookPen, Pin, UserX, UserRound, Utensils } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ChannelIcon, GuestBadgeChip, SourceBadge, StatusBadge, TagChip, useGuestBadges } from "./Badges";
@@ -91,9 +92,28 @@ export function ReservationSheet({ reservation, onOpenChange }: { reservation: R
           {r.acceptedDurationMinutes&&<p className="rounded-xl bg-accent p-3">{tr(`Guest accepted a shorter visit: ${r.acceptedDurationMinutes} minutes, until ${fmtTime(r.end)}.`,`Հյուրը համաձայնել է կարճ այցին՝ ${r.acceptedDurationMinutes} րոպե, մինչև ${fmtTime(r.end)}։`,`Гость принял короткий визит: ${r.acceptedDurationMinutes} минут, до ${fmtTime(r.end)}.`)}</p>}
           {floor && <BookingTableEditor key={`tables:${r.id}`} reservation={r} tables={floor.tables} zones={floor.zones} />}
 
-          {r.occasion && (
-            <p className="rounded-2xl bg-info-soft px-3 py-2 font-semibold text-info">🎉 {OCCASIONS[r.occasion] ? tl(OCCASIONS[r.occasion] as readonly [string, string, string]) : r.occasion}</p>
-          )}
+          <section aria-labelledby="rs-booking-title" className="space-y-3 rounded-2xl border-2 border-dashed border-info/40 bg-info-soft/40 p-3">
+            <h3 id="rs-booking-title" className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-info"><NotebookPen className="size-3.5" aria-hidden="true" />{tr("This booking only", "Միայն այս ամրագրման համար", "Только для этой брони")}</h3>
+            <div>
+              <Label htmlFor="rs-occasion" className="mb-1.5 block">{tr("Occasion", "Առիթ", "Повод")}</Label>
+              <Select value={r.occasion ?? "none"} onValueChange={(v) => set({ occasion: v === "none" ? null : v })} disabled={update.isPending}>
+                <SelectTrigger id="rs-occasion" className={r.occasion ? "border-info bg-info-soft font-semibold text-info" : "bg-card"}><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">{tr("No occasion", "Առանց առիթի", "Без повода")}</SelectItem>
+                  {Object.entries(OCCASIONS).map(([k, v]) => <SelectItem key={k} value={k}>🎉 {tl(v)}</SelectItem>)}
+                  {r.occasion && !OCCASIONS[r.occasion] && <SelectItem value={r.occasion}>🎉 {r.occasion}</SelectItem>}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="rs-req" className="mb-1.5 block">{tr("Notes for this booking", "Այս ամրագրման նշումները", "Заметки к этой брони")}</Label>
+              <Textarea id="rs-req" aria-describedby="rs-req-help" className="bg-card" value={requests} onChange={(e) => setRequests(e.target.value)} />
+              <p id="rs-req-help" className="mt-1.5 text-xs text-muted-foreground">{tr("Not carried over to future visits.", "Չի փոխանցվում հաջորդ այցերին։", "Не переносится на будущие визиты.")}</p>
+              {requests !== (r.requests ?? "") && (
+                <Button size="sm" variant="solid" className="mt-2" onClick={() => set({ requests: requests.trim() || null })}>{tr("Save note", "Պահպանել", "Сохранить")}</Button>
+              )}
+            </div>
+          </section>
 
           {g && profile && (
             <div className="rounded-2xl border p-3">
@@ -129,15 +149,6 @@ export function ReservationSheet({ reservation, onOpenChange }: { reservation: R
               )}
             </div>
           )}
-
-          <div>
-            <Label htmlFor="rs-req" className="mb-1.5 block">{tr("Notes for this booking", "Այս ամրագրման նշումները", "Заметки к этой брони")}</Label>
-            <p id="rs-req-help" className="mb-2 text-xs text-muted-foreground">{anonymous ? tr("These notes apply only to this booking.", "Այս նշումները վերաբերում են միայն այս ամրագրմանը։", "Эти заметки относятся только к этой брони.") : tr("These notes apply only to this booking. Notes added below are saved on the guest’s profile for future visits.", "Այս նշումները վերաբերում են միայն այս ամրագրմանը։ Ստորև ավելացված նշումները պահպանվում են հյուրի էջում՝ ապագա այցերի համար։", "Эти заметки относятся только к этой брони. Заметки ниже сохраняются в профиле гостя для будущих визитов.")}</p>
-            <Textarea id="rs-req" aria-describedby="rs-req-help" value={requests} onChange={(e) => setRequests(e.target.value)} />
-            {requests !== (r.requests ?? "") && (
-              <Button size="sm" variant="solid" className="mt-2" onClick={() => set({ requests: requests.trim() || null })}>{tr("Save note", "Պահպանել", "Сохранить")}</Button>
-            )}
-          </div>
 
           <Button variant="outline" onClick={()=>setIncident(true)}>{tr("Log incident","Գրանցել միջադեպ","Записать инцидент")}</Button>
           {incident&&<IncidentDialog open={incident} onOpenChange={setIncident} guestId={r.guestId} reservationId={r.id} tableIds={r.tableIds}/>}
