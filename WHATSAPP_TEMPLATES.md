@@ -3,7 +3,9 @@
 Tabla sends from the **Lumea WhatsApp number** for now, so guests see "Lumea" as the sender.
 Every body names Tabla. Meta has no Armenian templates: Armenian-language guests get the English one.
 
-Create these in WhatsApp Manager → Message templates, each in **English (`en`)** and **Russian (`ru`)**.
+All five are submitted in **English (`en`)** and **Russian (`ru`)** to the Lumea WhatsApp
+Business account and were **In review** at submission. Check WhatsApp Manager → Message
+templates for approval, and that Meta has not changed a category.
 
 | Template | Category | When |
 |---|---|---|
